@@ -1,0 +1,21 @@
+{
+  "name": "@slides/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./views/host": "./src/views/host.ts",
+    "./views/projector": "./src/views/projector.ts",
+    "./views/viewer": "./src/views/viewer.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

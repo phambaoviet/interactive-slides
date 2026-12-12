@@ -1,0 +1,25 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage/
+
+# Build & runtime
+.vite/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# Editor / OS / tool-local
+.idea/
+.vscode/
+Thumbs.db
+.claude/settings.local.json
+
+# Video demo & gói nén chia sẻ — không commit
+*.mp4
+*.zip

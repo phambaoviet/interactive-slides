@@ -1,0 +1,17 @@
+{
+  "name": "interactive-slides",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm --filter web build && pnpm --filter api build",
+    "start": "pnpm --filter api start:prod",
+    "dev:web": "pnpm --filter web dev",
+    "build:web": "pnpm --filter web build",
+    "dev:api": "pnpm --filter api dev",
+    "test:api": "pnpm --filter api test"
+  }
+}

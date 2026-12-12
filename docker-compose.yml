@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: interactive-slides-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: slides
+      POSTGRES_PASSWORD: slides
+      POSTGRES_DB: slides
+    ports:
+      - "5440:5432"
+    volumes:
+      - slides_pgdata:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U slides -d slides"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  slides_pgdata:

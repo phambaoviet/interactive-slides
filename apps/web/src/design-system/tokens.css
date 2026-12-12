@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — docs/ui-ux-spec.md §3.
+ * Mỗi màu chỉ mang MỘT ý nghĩa. Component dùng token ngữ nghĩa, không dùng mã màu trực tiếp.
+ */
+
+:root {
+  /* ── Màu ngữ nghĩa ─────────────────────────────────────────────── */
+  --bg: #f7f7f4; /* nền giấy ấm */
+  --surface: #ffffff; /* bề mặt thẻ */
+  --ink: #1a1d23; /* chữ chính */
+  --ink-muted: #5b6170; /* chữ phụ */
+  --border: #e3e3de;
+
+  --primary: #0e7c86; /* hành động chính */
+  --primary-hover: #0b656d;
+  --primary-ink: #ffffff;
+
+  --live: #d93a3f; /* CHỈ "Lớp đang thấy" / phiên LIVE */
+  --live-soft: #fcecec;
+
+  --private: #6e56cf; /* CHỈ "Chỉ bạn thấy" */
+  --private-soft: #f0edfb;
+
+  --pending: #b7791f; /* cần xử lý: Nháp AI, câu hỏi chờ, "Em chưa rõ" */
+  /* #B7791F trên nền sáng chỉ ~3.6:1 → chữ dùng sắc đậm hơn để đạt WCAG AA. */
+  --pending-ink: #8f5e14;
+  --pending-soft: #fbf3e6;
+
+  --success: #2e7d32; /* đã duyệt, đáp án đúng, "Em hiểu" */
+  --success-soft: #eaf4eb;
+
+  --danger: #c62828; /* hành động phá hủy */
+  --danger-hover: #a51f1f;
+  --danger-soft: #fbeaea;
+
+  --neutral-soft: #efefea;
+
+  /* Nền máy chiếu (khung trình chiếu sạch, tương phản cao) */
+  --stage: #ffffff;
+  --stage-ink: #1a1d23;
+
+  /* ── Typography ────────────────────────────────────────────────── */
+  --font-ui: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Thang chữ máy chiếu theo vw */
+  --proj-title: clamp(48px, 4.5vw, 96px);
+  --proj-body: clamp(28px, 2.6vw, 56px);
+
+  /* ── Bo góc, đổ bóng ───────────────────────────────────────────── */
+  --radius-input: 6px;
+  --radius-card: 10px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgb(26 29 35 / 0.06), 0 1px 3px rgb(26 29 35 / 0.08);
+  --shadow-overlay: 0 12px 32px rgb(26 29 35 / 0.18), 0 2px 6px rgb(26 29 35 / 0.1);
+
+  /* ── Chuyển động: chỉ fade 120–150ms ──────────────────────────── */
+  --dur-fade: 140ms;
+
+  /* ── Ghi đè biến mặc định của shadcn/ui ───────────────────────── */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary-foreground: var(--primary-ink);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--ink);
+  --muted: var(--neutral-soft);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--neutral-soft);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--primary);
+  --radius: var(--radius-card);
+
+  color-scheme: light;
+}
+
+/* Để dành cấu trúc cho chế độ tối (chưa bật ở bản đầu). */
+:root[data-theme="dark"] {
+  /* --bg, --surface, --ink… sẽ được định nghĩa lại tại đây. */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fade: 0ms;
+  }
+}
+
+/* ── Ánh xạ token sang tiện ích Tailwind (bg-live, text-private, rounded-card…) ── */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-live: var(--live);
+  --color-live-soft: var(--live-soft);
+  --color-private: var(--private);
+  --color-private-soft: var(--private-soft);
+  --color-pending: var(--pending);
+  --color-pending-ink: var(--pending-ink);
+  --color-pending-soft: var(--pending-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft: var(--danger-soft);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-stage: var(--stage);
+  --color-stage-ink: var(--stage-ink);
+
+  /* tên biến shadcn để primitive sinh sau vẫn đúng token */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+
+  --radius-input: var(--radius-input);
+  --radius-card: var(--radius-card);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-overlay: var(--shadow-overlay);
+
+  /* Thang chữ Host/Student: 12 / 14 / 16 / 20 / 24 / 32 */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+
+  --animate-fade-in: fade-in var(--dur-fade) ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.2;
+  }
+
+  /* Ô nhập ≥16px để iOS không tự zoom. */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0ms !important;
+      transition-duration: 0ms !important;
+    }
+  }
+}
