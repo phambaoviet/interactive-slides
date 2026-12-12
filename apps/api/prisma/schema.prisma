@@ -1,0 +1,190 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DeckSource {
+  BLANK
+  AI_IDEA
+  AI_PASTE
+  PPTX
+}
+
+enum SlideType {
+  TITLE
+  CONTENT
+  QUIZ
+}
+
+enum QuizStatus {
+  DRAFT
+  APPROVED
+}
+
+enum QuizOrigin {
+  AI
+  MANUAL
+}
+
+enum QuizRunStatus {
+  OPEN
+  CLOSED
+  REVEALED
+}
+
+enum SessionStatus {
+  LIVE
+  ENDED
+}
+
+enum QuestionStatus {
+  PENDING
+  SHOWN
+  ANSWERED
+  HIDDEN
+}
+
+enum ReactionKind {
+  UNDERSTOOD
+  CONFUSED
+}
+
+model Deck {
+  id        String     @id @default(uuid())
+  title     String
+  source    DeckSource @default(BLANK)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  slides    Slide[]
+  quizzes   Quiz[]
+  sessions  Session[]
+}
+
+model Slide {
+  id      String    @id @default(uuid())
+  deckId  String
+  deck    Deck      @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  order   Int
+  type    SlideType
+  /// SlideContent (JSON khớp SlideContentSchema)
+  content Json
+  notes   String    @default("")
+  quizzes Quiz[]
+
+  @@index([deckId, order])
+}
+
+model Quiz {
+  id              String     @id @default(uuid())
+  deckId          String
+  deck            Deck       @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  sourceSlideId   String
+  sourceSlide     Slide      @relation(fields: [sourceSlideId], references: [id], onDelete: Cascade)
+  question        String     @default("")
+  /// QuizOption[]
+  options         Json
+  correctOptionId String     @default("")
+  explanation     String     @default("")
+  status          QuizStatus @default(DRAFT)
+  origin          QuizOrigin
+  createdAt       DateTime   @default(now())
+  runs            QuizRun[]
+
+  @@index([deckId])
+}
+
+model Session {
+  id                String        @id @default(uuid())
+  deckId            String
+  deck              Deck          @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  joinCode          String        @unique
+  hostToken         String        @unique
+  projectorToken    String        @unique
+  status            SessionStatus @default(LIVE)
+  currentSlideIndex Int           @default(0)
+  maxRevealedIndex  Int           @default(0)
+  publishedSlideIds String[]
+  qrVisible         Boolean       @default(false)
+  activeQuizRunId   String?
+  startedAt         DateTime      @default(now())
+  endedAt           DateTime?
+  participants      Participant[]
+  quizRuns          QuizRun[]
+  questions         Question[]
+  reactions         Reaction[]
+
+  @@index([deckId, status])
+}
+
+// Ràng buộc "mỗi phiên tối đa 1 run chưa REVEALED" là partial unique index
+// thêm tay trong migration (Prisma không biểu diễn được).
+model QuizRun {
+  id         String        @id @default(uuid())
+  sessionId  String
+  session    Session       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  quizId     String
+  quiz       Quiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  status     QuizRunStatus @default(OPEN)
+  openedAt   DateTime      @default(now())
+  closedAt   DateTime?
+  revealedAt DateTime?
+  answers    Answer[]
+
+  @@index([sessionId])
+}
+
+model Participant {
+  id          String     @id @default(uuid())
+  sessionId   String
+  session     Session    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  deviceToken String
+  joinedAt    DateTime   @default(now())
+  answers     Answer[]
+  questions   Question[]
+  reactions   Reaction[]
+
+  @@unique([sessionId, deviceToken])
+}
+
+model Answer {
+  id            String      @id @default(uuid())
+  quizRunId     String
+  quizRun       QuizRun     @relation(fields: [quizRunId], references: [id], onDelete: Cascade)
+  participantId String
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  optionId      String
+  createdAt     DateTime    @default(now())
+
+  @@unique([quizRunId, participantId])
+}
+
+model Question {
+  id            String         @id @default(uuid())
+  sessionId     String
+  session       Session        @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  participantId String
+  participant   Participant    @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  text          String
+  status        QuestionStatus @default(PENDING)
+  createdAt     DateTime       @default(now())
+
+  @@index([sessionId, createdAt])
+}
+
+model Reaction {
+  id            String       @id @default(uuid())
+  sessionId     String
+  session       Session      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  slideId       String
+  participantId String
+  participant   Participant  @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  kind          ReactionKind
+  updatedAt     DateTime     @updatedAt
+
+  @@unique([slideId, participantId])
+  @@index([sessionId])
+}
